@@ -3,8 +3,6 @@
 RainSure is a mutual drought insurance platform for smallholder banana farmers in Barangay Tamayong, Calinan, Davao City.  
 This repository is organized as a product monorepo with Soroban smart contracts, oracle services, API services, and app clients.
 
-Testnet wallet used in this project:
-`GDEI4OJBPZ6EHG2Q47V6DWTPNRQPOLF5RHTQTM2EMOFJAXMZYFU5TTQ5`
 
 ## Run Testnet Console
 
