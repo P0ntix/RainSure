@@ -1,0 +1,12 @@
+{
+  "name": "rain-sure",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RainSure testnet Soroban monorepo",
+  "type": "module",
+  "scripts": {
+    "dev": "node services/api/server.mjs",
+    "start": "node services/api/server.mjs",
+    "demo": "node scripts/demo-run.mjs"
+  }
+}

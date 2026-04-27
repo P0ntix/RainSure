@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RainSure Testnet Console</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="brand">
+        <p class="eyebrow">RainSure • Stellar Testnet</p>
+        <h1>Live Contract Operations Console</h1>
+        <p class="subtitle">
+          No mock data. Every action below calls Stellar CLI and executes against
+          testnet.
+        </p>
+      </div>
+      <div id="health-badge" class="badge pending">Checking network...</div>
+    </header>
+
+    <main class="main-grid">
+      <section class="panel config-panel">
+        <div class="panel-head">
+          <h2>Runtime Configuration</h2>
+          <button id="btn-save-config" class="btn primary">
+            <i data-lucide="save" aria-hidden="true"></i>
+            <span>Save Config</span>
+          </button>
+        </div>
+
+        <div class="field-grid">
+          <label for="network">Network</label>
+          <input id="network" type="text" value="testnet" />
+
+          <label for="rpc-url">RPC URL (optional override)</label>
+          <input id="rpc-url" type="text" placeholder="https://..." />
+
+          <label for="network-passphrase">Network Passphrase (optional override)</label>
+          <input id="network-passphrase" type="text" placeholder="Test SDF Network ; September 2015" />
+
+          <label for="contract-id">Contract ID</label>
+          <input id="contract-id" type="text" placeholder="C..." />
+
+          <label for="token-address">USDC Token Contract Address</label>
+          <input id="token-address" type="text" placeholder="C..." />
+
+          <label for="wallet-address">Platform Wallet / Admin Address</label>
+          <input
+            id="wallet-address"
+            type="text"
+            value="GDEI4OJBPZ6EHG2Q47V6DWTPNRQPOLF5RHTQTM2EMOFJAXMZYFU5TTQ5"
+          />
+
+          <label for="oracle-address">Oracle Address</label>
+          <input id="oracle-address" type="text" placeholder="G..." />
+
+          <label for="premium-amount">Premium Amount (stroops)</label>
+          <input id="premium-amount" type="number" value="50000000" />
+
+          <label for="fee-rate-bps">Fee Rate (bps)</label>
+          <input id="fee-rate-bps" type="number" value="300" />
+
+          <label for="season-start">Season Start (unix)</label>
+          <input id="season-start" type="number" />
+
+          <label for="season-end">Season End (unix)</label>
+          <input id="season-end" type="number" />
+
+          <label for="deploy-source">Deploy Source (identity/secret)</label>
+          <input
+            id="deploy-source"
+            type="text"
+            placeholder="deployer alias, secret key, or seed phrase"
+          />
+
+          <label for="admin-source">Admin Source (identity/secret)</label>
+          <input id="admin-source" type="text" placeholder="admin signer alias" />
+
+          <label for="oracle-source">Oracle Source (identity/secret)</label>
+          <input id="oracle-source" type="text" placeholder="oracle signer alias" />
+
+          <label for="read-source">Read Source (identity/public key)</label>
+          <input id="read-source" type="text" placeholder="read-only source" />
+        </div>
+
+        <div class="muted-note">
+          Use identity aliases from `stellar keys`. Private signing material stays
+          local in Stellar CLI.
+        </div>
+      </section>
+
+      <section class="panel actions-panel">
+        <h2>Contract Actions</h2>
+        <div class="action-grid">
+          <button id="btn-build" class="btn dark">
+            <i data-lucide="hammer"></i>
+            <span>Build Wasm</span>
+          </button>
+          <button id="btn-deploy" class="btn dark">
+            <i data-lucide="rocket"></i>
+            <span>Deploy</span>
+          </button>
+          <button id="btn-init" class="btn primary">
+            <i data-lucide="play-circle"></i>
+            <span>Init Pool</span>
+          </button>
+          <button id="btn-state" class="btn secondary">
+            <i data-lucide="gauge-circle"></i>
+            <span>Get Pool State</span>
+          </button>
+          <button id="btn-farmers" class="btn secondary">
+            <i data-lucide="users"></i>
+            <span>Get Farmers</span>
+          </button>
+          <button id="btn-farmer-status" class="btn secondary">
+            <i data-lucide="user-check"></i>
+            <span>Check Farmer</span>
+          </button>
+          <button id="btn-enroll" class="btn accent">
+            <i data-lucide="user-plus"></i>
+            <span>Enroll Farmer</span>
+          </button>
+          <button id="btn-trigger" class="btn warn">
+            <i data-lucide="cloud-sun-rain"></i>
+            <span>Trigger Drought</span>
+          </button>
+        </div>
+
+        <div class="inline-fields">
+          <label for="farmer-address">Farmer Address</label>
+          <input id="farmer-address" type="text" placeholder="G..." />
+
+          <label for="farmer-source">Farmer Source (identity/secret)</label>
+          <input id="farmer-source" type="text" placeholder="farmer signer alias" />
+        </div>
+
+        <p id="status-message" class="status-message">Ready.</p>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="panel-head">
+          <h2>Latest Command Result</h2>
+          <button id="btn-copy-output" class="btn light">
+            <i data-lucide="copy"></i>
+            <span>Copy Output</span>
+          </button>
+        </div>
+        <pre id="output-box" class="output-box">No command executed yet.</pre>
+      </section>
+
+      <section class="panel activity-panel">
+        <h2>Activity Timeline</h2>
+        <ul id="activity-list" class="activity-list"></ul>
+      </section>
+    </main>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      window.lucide?.createIcons();
+    </script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
