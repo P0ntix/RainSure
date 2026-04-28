@@ -24,14 +24,14 @@ $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
 $ManifestPath = Join-Path $RepoRoot "contracts\Cargo.toml"
-$WasmPath = Join-Path $RepoRoot "contracts\target\wasm32-unknown-unknown\release\rain_sure.wasm"
+$WasmPath = Join-Path $RepoRoot "contracts\target\wasm32v1-none\release\rain_sure.wasm"
 $DefaultBin = "C:\Program Files (x86)\Stellar CLI\stellar.exe"
 $StellarBin = if ($env:RAINSURE_STELLAR_BIN) { $env:RAINSURE_STELLAR_BIN } elseif (Test-Path $DefaultBin) { $DefaultBin } else { "stellar" }
 
 function Run-Stellar {
-  param([string[]]$Args)
-  Write-Host ">> $StellarBin $($Args -join ' ')" -ForegroundColor Cyan
-  & $StellarBin @Args
+  param([string[]]$CliArgs)
+  Write-Host ">> $StellarBin $($CliArgs -join ' ')" -ForegroundColor Cyan
+  & $StellarBin @CliArgs
   if ($LASTEXITCODE -ne 0) {
     throw "Stellar CLI command failed."
   }
@@ -39,7 +39,7 @@ function Run-Stellar {
 
 switch ($Action) {
   "build" {
-    Run-Stellar @(
+    Run-Stellar -CliArgs @(
       "contract", "build",
       "--manifest-path", $ManifestPath,
       "--package", "rain_sure",
@@ -54,7 +54,7 @@ switch ($Action) {
     if (-not (Test-Path $WasmPath)) {
       throw "WASM not found at $WasmPath. Run build first."
     }
-    Run-Stellar @(
+    Run-Stellar -CliArgs @(
       "contract", "deploy",
       "--wasm", $WasmPath,
       "--source-account", $SourceAccount,
@@ -69,7 +69,7 @@ switch ($Action) {
     if ([string]::IsNullOrWhiteSpace($SourceAccount)) { throw "init requires -SourceAccount (admin signer)." }
     if ([string]::IsNullOrWhiteSpace($TokenAddress)) { throw "init requires -TokenAddress." }
 
-    Run-Stellar @(
+    Run-Stellar -CliArgs @(
       "contract", "invoke",
       "--id", $ContractId,
       "--source-account", $SourceAccount,
@@ -91,7 +91,7 @@ switch ($Action) {
   "state" {
     if ([string]::IsNullOrWhiteSpace($ContractId)) { throw "state requires -ContractId." }
     if ([string]::IsNullOrWhiteSpace($SourceAccount)) { throw "state requires -SourceAccount." }
-    Run-Stellar @(
+    Run-Stellar -CliArgs @(
       "contract", "invoke",
       "--id", $ContractId,
       "--source-account", $SourceAccount,
@@ -105,7 +105,7 @@ switch ($Action) {
   "farmers" {
     if ([string]::IsNullOrWhiteSpace($ContractId)) { throw "farmers requires -ContractId." }
     if ([string]::IsNullOrWhiteSpace($SourceAccount)) { throw "farmers requires -SourceAccount." }
-    Run-Stellar @(
+    Run-Stellar -CliArgs @(
       "contract", "invoke",
       "--id", $ContractId,
       "--source-account", $SourceAccount,
@@ -120,7 +120,7 @@ switch ($Action) {
     if ([string]::IsNullOrWhiteSpace($ContractId)) { throw "enroll requires -ContractId." }
     if ([string]::IsNullOrWhiteSpace($SourceAccount)) { throw "enroll requires -SourceAccount (farmer signer)." }
     if ([string]::IsNullOrWhiteSpace($FarmerAddress)) { throw "enroll requires -FarmerAddress." }
-    Run-Stellar @(
+    Run-Stellar -CliArgs @(
       "contract", "invoke",
       "--id", $ContractId,
       "--source-account", $SourceAccount,
@@ -135,7 +135,7 @@ switch ($Action) {
   "trigger" {
     if ([string]::IsNullOrWhiteSpace($ContractId)) { throw "trigger requires -ContractId." }
     if ([string]::IsNullOrWhiteSpace($SourceAccount)) { throw "trigger requires -SourceAccount (oracle signer)." }
-    Run-Stellar @(
+    Run-Stellar -CliArgs @(
       "contract", "invoke",
       "--id", $ContractId,
       "--source-account", $SourceAccount,
@@ -151,7 +151,7 @@ switch ($Action) {
     if ([string]::IsNullOrWhiteSpace($Asset)) {
       throw "asset-id requires -Asset (e.g. USDC:G...)."
     }
-    Run-Stellar @(
+    Run-Stellar -CliArgs @(
       "contract", "id", "asset",
       "--asset", $Asset,
       "--network", $Network

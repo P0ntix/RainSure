@@ -3,161 +3,368 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>RainSure Testnet Console</title>
+    <title>RainSure Ops Console</title>
     <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <header class="app-header">
-      <div class="brand">
-        <p class="eyebrow">RainSure • Stellar Testnet</p>
-        <h1>Live Contract Operations Console</h1>
-        <p class="subtitle">
-          No mock data. Every action below calls Stellar CLI and executes against
-          testnet.
-        </p>
-      </div>
-      <div id="health-badge" class="badge pending">Checking network...</div>
-    </header>
-
-    <main class="main-grid">
-      <section class="panel config-panel">
-        <div class="panel-head">
-          <h2>Runtime Configuration</h2>
-          <button id="btn-save-config" class="btn primary">
-            <i data-lucide="save" aria-hidden="true"></i>
-            <span>Save Config</span>
-          </button>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-wrap">
+          <div class="brand-icon" aria-hidden="true"></div>
+          <div>
+            <p class="brand-eyebrow">RainSure | Stellar Testnet</p>
+            <h1>Operations Console</h1>
+          </div>
         </div>
-
-        <div class="field-grid">
-          <label for="network">Network</label>
-          <input id="network" type="text" value="testnet" />
-
-          <label for="rpc-url">RPC URL (optional override)</label>
-          <input id="rpc-url" type="text" placeholder="https://..." />
-
-          <label for="network-passphrase">Network Passphrase (optional override)</label>
-          <input id="network-passphrase" type="text" placeholder="Test SDF Network ; September 2015" />
-
-          <label for="contract-id">Contract ID</label>
-          <input id="contract-id" type="text" placeholder="C..." />
-
-          <label for="token-address">USDC Token Contract Address</label>
-          <input id="token-address" type="text" placeholder="C..." />
-
-          <label for="wallet-address">Platform Wallet / Admin Address</label>
-          <input
-            id="wallet-address"
-            type="text"
-            value="GDEI4OJBPZ6EHG2Q47V6DWTPNRQPOLF5RHTQTM2EMOFJAXMZYFU5TTQ5"
-          />
-
-          <label for="oracle-address">Oracle Address</label>
-          <input id="oracle-address" type="text" placeholder="G..." />
-
-          <label for="premium-amount">Premium Amount (stroops)</label>
-          <input id="premium-amount" type="number" value="50000000" />
-
-          <label for="fee-rate-bps">Fee Rate (bps)</label>
-          <input id="fee-rate-bps" type="number" value="300" />
-
-          <label for="season-start">Season Start (unix)</label>
-          <input id="season-start" type="number" />
-
-          <label for="season-end">Season End (unix)</label>
-          <input id="season-end" type="number" />
-
-          <label for="deploy-source">Deploy Source (identity/secret)</label>
-          <input
-            id="deploy-source"
-            type="text"
-            placeholder="deployer alias, secret key, or seed phrase"
-          />
-
-          <label for="admin-source">Admin Source (identity/secret)</label>
-          <input id="admin-source" type="text" placeholder="admin signer alias" />
-
-          <label for="oracle-source">Oracle Source (identity/secret)</label>
-          <input id="oracle-source" type="text" placeholder="oracle signer alias" />
-
-          <label for="read-source">Read Source (identity/public key)</label>
-          <input id="read-source" type="text" placeholder="read-only source" />
-        </div>
-
-        <div class="muted-note">
-          Use identity aliases from `stellar keys`. Private signing material stays
-          local in Stellar CLI.
-        </div>
-      </section>
-
-      <section class="panel actions-panel">
-        <h2>Contract Actions</h2>
-        <div class="action-grid">
-          <button id="btn-build" class="btn dark">
-            <i data-lucide="hammer"></i>
-            <span>Build Wasm</span>
-          </button>
-          <button id="btn-deploy" class="btn dark">
-            <i data-lucide="rocket"></i>
-            <span>Deploy</span>
-          </button>
-          <button id="btn-init" class="btn primary">
-            <i data-lucide="play-circle"></i>
-            <span>Init Pool</span>
-          </button>
-          <button id="btn-state" class="btn secondary">
-            <i data-lucide="gauge-circle"></i>
-            <span>Get Pool State</span>
-          </button>
-          <button id="btn-farmers" class="btn secondary">
-            <i data-lucide="users"></i>
-            <span>Get Farmers</span>
-          </button>
-          <button id="btn-farmer-status" class="btn secondary">
-            <i data-lucide="user-check"></i>
-            <span>Check Farmer</span>
-          </button>
-          <button id="btn-enroll" class="btn accent">
-            <i data-lucide="user-plus"></i>
-            <span>Enroll Farmer</span>
-          </button>
-          <button id="btn-trigger" class="btn warn">
-            <i data-lucide="cloud-sun-rain"></i>
-            <span>Trigger Drought</span>
-          </button>
-        </div>
-
-        <div class="inline-fields">
-          <label for="farmer-address">Farmer Address</label>
-          <input id="farmer-address" type="text" placeholder="G..." />
-
-          <label for="farmer-source">Farmer Source (identity/secret)</label>
-          <input id="farmer-source" type="text" placeholder="farmer signer alias" />
-        </div>
-
-        <p id="status-message" class="status-message">Ready.</p>
-      </section>
-
-      <section class="panel output-panel">
-        <div class="panel-head">
-          <h2>Latest Command Result</h2>
-          <button id="btn-copy-output" class="btn light">
-            <i data-lucide="copy"></i>
+        <div class="topbar-right">
+          <div id="health-badge" class="badge pending">Checking network...</div>
+          <button id="btn-copy-output" class="btn ghost icon-btn" title="Copy output">
+            <i data-lucide="copy" aria-hidden="true"></i>
             <span>Copy Output</span>
           </button>
         </div>
-        <pre id="output-box" class="output-box">No command executed yet.</pre>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="hero">
+        <div class="hero-overlay" aria-hidden="true"></div>
+        <div class="hero-grid">
+          <div>
+            <p class="hero-kicker">Mutual Drought Pool</p>
+            <h2>Live contract controls for premiums, enrollment, and drought payouts.</h2>
+            <p class="hero-subtitle">
+              This console executes real Stellar CLI commands. Every init, enroll, and trigger action
+              moves real testnet balances.
+            </p>
+          </div>
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <p class="kpi-label">Pool Status</p>
+              <p id="kpi-status" class="kpi-value">Unknown</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Farmers Enrolled</p>
+              <p id="kpi-farmers" class="kpi-value">-</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Pool Balance (stroops)</p>
+              <p id="kpi-balance" class="kpi-value">-</p>
+            </article>
+            <article class="kpi-card">
+              <p class="kpi-label">Premium (stroops)</p>
+              <p id="kpi-premium" class="kpi-value">50,000,000</p>
+            </article>
+          </div>
+        </div>
       </section>
 
-      <section class="panel activity-panel">
-        <h2>Activity Timeline</h2>
-        <ul id="activity-list" class="activity-list"></ul>
+      <section id="connect-gate" class="panel">
+        <div class="panel-head">
+          <h3>Connect Wallet to Start</h3>
+          <span class="muted-pill">Step 1</span>
+        </div>
+        <p class="hero-subtitle compact">
+          Like HatidPay, RainSure starts with wallet connection first. After connecting Freighter on testnet,
+          setup and contract actions will unlock automatically.
+        </p>
+        <div class="quick-actions">
+          <button id="btn-connect-wallet-hero" class="btn primary icon-btn">
+            <i data-lucide="wallet"></i>
+            <span>Connect Freighter Wallet</span>
+          </button>
+          <p id="connect-gate-status" class="preflight-summary">
+            Freighter testnet connection required.
+          </p>
+        </div>
+        <ol class="quick-steps">
+          <li>
+            <span class="step-dot pending"></span>
+            <div>
+              <p class="step-title">Install Freighter</p>
+              <p class="step-help">Install the extension and switch network to testnet.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-dot pending"></span>
+            <div>
+              <p class="step-title">Connect Wallet</p>
+              <p class="step-help">Approve wallet access in popup to load your XLM address.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-dot pending"></span>
+            <div>
+              <p class="step-title">Create Pool</p>
+              <p class="step-help">Use Simple Setup to create pool with one click.</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section id="app-workspace" class="workspace hidden">
+        <section class="panel span-two">
+          <div class="panel-head">
+            <h3>Wallet Connect + ZK-Style Proof</h3>
+            <span class="muted-pill">Freighter</span>
+          </div>
+          <div class="quick-actions">
+            <button id="btn-connect-wallet" class="btn secondary icon-btn">
+              <i data-lucide="wallet"></i>
+              <span>Connect Wallet</span>
+            </button>
+            <button id="btn-wallet-proof" class="btn dark icon-btn">
+              <i data-lucide="shield"></i>
+              <span>Prove Wallet Ownership</span>
+            </button>
+            <p id="wallet-proof-status" class="preflight-summary">
+              Connect wallet to auto-fill user addresses, then generate a signed ownership proof.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel span-two">
+          <div class="panel-head">
+            <h3>Simple Setup (Recommended)</h3>
+            <span class="muted-pill">Fast Path</span>
+          </div>
+          <div class="field-grid">
+            <div class="field full">
+              <label for="simple-token">Asset Mode</label>
+              <input id="simple-token" type="text" value="Native XLM (auto)" readonly />
+            </div>
+            <div class="field">
+              <label for="simple-deploy-source">Deployer Signer Alias</label>
+              <input id="simple-deploy-source" type="text" placeholder="deployer" />
+            </div>
+            <div class="field">
+              <label for="simple-admin-source">Admin Signer Alias</label>
+              <input id="simple-admin-source" type="text" placeholder="admin" />
+            </div>
+            <div class="field">
+              <label for="simple-oracle-source">Oracle Signer Alias</label>
+              <input id="simple-oracle-source" type="text" placeholder="oracle (or same as admin)" />
+            </div>
+            <div class="field">
+              <label for="simple-read-source">Read Source</label>
+              <input id="simple-read-source" type="text" placeholder="admin or G..." />
+            </div>
+          </div>
+          <div class="quick-actions">
+            <button id="btn-create-pool" class="btn primary icon-btn">
+              <i data-lucide="wand-sparkles"></i>
+              <span>Create Pool Automatically</span>
+            </button>
+            <p id="simple-status" class="preflight-summary">
+              This runs build, deploy, and init in one step.
+            </p>
+          </div>
+        </section>
+
+        <section class="panel span-two">
+          <div class="panel-head">
+            <h3>Quick Start (For First-Time Users)</h3>
+            <button id="btn-fill-season" class="btn dark icon-btn">
+              <i data-lucide="calendar-range"></i>
+              <span>Auto Set Season</span>
+            </button>
+          </div>
+          <ol class="quick-steps">
+            <li>
+              <span id="step-contract" class="step-dot"></span>
+              <div>
+                <p class="step-title">Step 1: Build and deploy the contract</p>
+                <p class="step-help">Fill <b>Deploy Source</b>, then click <b>Build Wasm</b> and <b>Deploy</b>.</p>
+              </div>
+            </li>
+            <li>
+              <span id="step-init" class="step-dot"></span>
+              <div>
+                <p class="step-title">Step 2: Initialize the pool</p>
+                <p class="step-help">Provide <b>Admin Source</b>, then click <b>Init Pool</b>. Native XLM token is auto-resolved.</p>
+              </div>
+            </li>
+            <li>
+              <span id="step-enroll" class="step-dot"></span>
+              <div>
+                <p class="step-title">Step 3: Enroll a farmer</p>
+                <p class="step-help">Set <b>Farmer Address</b> and <b>Farmer Source</b>, then click <b>Enroll Farmer</b>.</p>
+              </div>
+            </li>
+            <li>
+              <span id="step-trigger" class="step-dot"></span>
+              <div>
+                <p class="step-title">Step 4: Trigger drought payout</p>
+                <p class="step-help">Set <b>Oracle Source</b>, then click <b>Trigger Drought</b>.</p>
+              </div>
+            </li>
+            <li>
+              <span id="step-read" class="step-dot"></span>
+              <div>
+                <p class="step-title">Step 5: Verify state and farmer list</p>
+                <p class="step-help">Click <b>Get Pool State</b> and <b>Get Farmers</b> to confirm results.</p>
+              </div>
+            </li>
+          </ol>
+          <div class="quick-actions">
+            <button id="btn-preflight" class="btn secondary icon-btn">
+              <i data-lucide="shield-check"></i>
+              <span>Run Preflight Check</span>
+            </button>
+            <p id="preflight-summary" class="preflight-summary">
+              Fill required fields to unlock each step.
+            </p>
+          </div>
+        </section>
+
+        <section class="hidden" aria-hidden="true">
+          <button id="btn-save-config" type="button">Save</button>
+          <input id="network" type="hidden" value="testnet" />
+          <input id="rpc-url" type="hidden" value="" />
+          <input id="network-passphrase" type="hidden" value="" />
+          <input id="contract-id" type="hidden" value="" />
+          <input id="token-address" type="hidden" value="" />
+          <input id="wallet-address" type="hidden" value="GDEI4OJBPZ6EHG2Q47V6DWTPNRQPOLF5RHTQTM2EMOFJAXMZYFU5TTQ5" />
+          <input id="oracle-address" type="hidden" value="GDEI4OJBPZ6EHG2Q47V6DWTPNRQPOLF5RHTQTM2EMOFJAXMZYFU5TTQ5" />
+          <input id="premium-amount" type="hidden" value="50000000" />
+          <input id="fee-rate-bps" type="hidden" value="300" />
+          <input id="season-start" type="hidden" value="" />
+          <input id="season-end" type="hidden" value="" />
+          <input id="deploy-source" type="hidden" value="" />
+          <input id="admin-source" type="hidden" value="" />
+          <input id="oracle-source" type="hidden" value="" />
+          <input id="read-source" type="hidden" value="" />
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h3>Contract Actions</h3>
+            <span class="muted-pill">MVP Flow</span>
+          </div>
+          <div class="action-group">
+            <p class="group-title">Step 1: Contract Setup</p>
+            <div class="action-grid">
+              <button id="btn-build" class="btn dark icon-btn">
+                <i data-lucide="hammer"></i>
+                <span>Build Wasm</span>
+              </button>
+              <button id="btn-deploy" class="btn dark icon-btn">
+                <i data-lucide="rocket"></i>
+                <span>Deploy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="action-group">
+            <p class="group-title">Step 2: Pool Activation</p>
+            <div class="action-grid">
+              <button id="btn-init" class="btn primary icon-btn">
+                <i data-lucide="play-circle"></i>
+                <span>Init Pool</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="action-group">
+            <p class="group-title">Step 3-4: Enrollment and Trigger</p>
+            <div class="action-grid">
+              <button id="btn-enroll" class="btn accent icon-btn">
+                <i data-lucide="user-plus"></i>
+                <span>Enroll Farmer</span>
+              </button>
+              <button id="btn-trigger" class="btn warn icon-btn">
+                <i data-lucide="cloud-sun-rain"></i>
+                <span>Trigger Drought</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="action-group">
+            <p class="group-title">Step 5: Verify</p>
+            <div class="action-grid">
+              <button id="btn-state" class="btn secondary icon-btn">
+                <i data-lucide="gauge-circle"></i>
+                <span>Get Pool State</span>
+              </button>
+              <button id="btn-farmers" class="btn secondary icon-btn">
+                <i data-lucide="users"></i>
+                <span>Get Farmers</span>
+              </button>
+              <button id="btn-farmer-status" class="btn secondary icon-btn">
+                <i data-lucide="user-check"></i>
+                <span>Check Farmer</span>
+              </button>
+              <button id="btn-proof" class="btn secondary icon-btn">
+                <i data-lucide="badge-check"></i>
+                <span>Verify On-Chain</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="field-grid compact">
+            <div class="field full">
+              <label for="farmer-address">Farmer Address</label>
+              <input id="farmer-address" type="text" placeholder="G..." />
+            </div>
+            <div class="field full">
+              <label for="farmer-source">Farmer Source (identity/secret)</label>
+              <input id="farmer-source" type="text" placeholder="farmer signer alias" />
+            </div>
+          </div>
+          <p id="status-message" class="status-message">Ready.</p>
+        </section>
+
+        <section class="panel span-two">
+          <div class="panel-head">
+            <h3>Latest Command Result</h3>
+          </div>
+          <pre id="output-box" class="output-box">No command executed yet.</pre>
+        </section>
+
+        <section id="runtime-diagnostics" class="panel span-two hidden">
+          <div class="panel-head">
+            <h3>Runtime Diagnostics</h3>
+          </div>
+          <p id="diagnostic-message" class="diagnostic-message"></p>
+        </section>
+
+        <section class="panel span-two">
+          <div class="panel-head">
+            <h3>Activity Timeline</h3>
+          </div>
+          <ul id="activity-list" class="activity-list"></ul>
+        </section>
+      </section>
+
+      <section class="footer-band">
+        <div>
+          <h4>Execution Sequence</h4>
+          <p>Build -> Deploy -> Init Pool -> Enroll Farmers -> Trigger Drought -> Verify State</p>
+        </div>
+        <div>
+          <h4>Financial Rule</h4>
+          <p>Premium: 50,000,000 stroops (5 XLM), Fee: 300 bps (3%).</p>
+        </div>
       </section>
     </main>
 
     <div id="toast" class="toast"></div>
 
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/stellar-freighter-api/5.0.0/index.min.js"
+      onerror="window.__freighterCdnFailed=true"
+    ></script>
+    <script>
+      if (window.__freighterCdnFailed) {
+        const fallbackScript = document.createElement("script");
+        fallbackScript.src = "https://unpkg.com/@stellar/freighter-api@5.0.0/build/index.min.js";
+        fallbackScript.onerror = () => {
+          window.__freighterCdnFailed = true;
+        };
+        document.head.appendChild(fallbackScript);
+      }
+    </script>
     <script>
       window.lucide?.createIcons();
     </script>

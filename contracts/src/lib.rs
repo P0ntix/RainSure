@@ -4,7 +4,7 @@ use soroban_sdk::{
     contract, contracterror, contractimpl, contracttype, token, Address, Env, Vec,
 };
 
-/// Cap of 50 USDC per farmer (7 decimals).
+/// Cap of 50 XLM per farmer (7 decimals in stroops).
 const MAX_PAYOUT_PER_FARMER: i128 = 500_000_000;
 
 /// Storage keys for the RainSure pool.
@@ -17,7 +17,7 @@ pub enum DataKey {
     Oracle,
     /// Wallet that receives platform fees.
     PlatformFeeWallet,
-    /// Token contract address (USDC).
+    /// Token contract address (native XLM SAC on testnet).
     Token,
     /// Fixed premium amount in stroops.
     PremiumAmount,
@@ -99,9 +99,11 @@ impl RainSureContract {
         season_start: u64,
         season_end: u64,
     ) -> Result<(), Error> {
+        // Prevent re-initialization so pool parameters cannot be silently replaced.
         if env.storage().persistent().has(&DataKey::Admin) {
             return Err(Error::NotAuthorized);
         }
+        // Premium must be positive to avoid zero-value enrollments.
         if premium_amount <= 0 {
             return Err(Error::InvalidPremium);
         }
@@ -138,6 +140,7 @@ impl RainSureContract {
     pub fn enroll(env: Env, farmer: Address) -> Result<(), Error> {
         farmer.require_auth();
 
+        // Enrollments only work while the pool is active.
         if !pool_is_active(&env) {
             return Err(Error::PoolInactive);
         }
@@ -145,6 +148,7 @@ impl RainSureContract {
         let now = env.ledger().timestamp();
         let season_start: u64 = read_required(&env, &DataKey::SeasonStart);
         let season_end: u64 = read_required(&env, &DataKey::SeasonEnd);
+        // Enforce the configured season window.
         if now < season_start || now > season_end {
             return Err(Error::SeasonNotOpen);
         }
@@ -190,10 +194,11 @@ impl RainSureContract {
 
     /// Oracle confirms drought and executes payout loop.
     ///
-    /// Payout share is capped to 50 USDC per farmer.
+    /// Payout share is capped to 50 XLM per farmer.
     /// Platform also collects payout fee per farmer.
     pub fn trigger_drought(env: Env, caller: Address) -> Result<(), Error> {
         let oracle: Address = read_required(&env, &DataKey::Oracle);
+        // Restrict payout trigger to the configured oracle identity.
         if caller != oracle {
             return Err(Error::OracleOnly);
         }
@@ -224,7 +229,9 @@ impl RainSureContract {
         let token_client = token::Client::new(&env, &token_address);
         let pool_balance = token_client.balance(&contract_address);
 
+        // Compute per-farmer gross share from real contract balance.
         let mut gross_share = pool_balance / i128::from(farmer_count);
+        // Apply payout cap so the pool remains bounded by product rules.
         if gross_share > MAX_PAYOUT_PER_FARMER {
             gross_share = MAX_PAYOUT_PER_FARMER;
         }
@@ -248,13 +255,43 @@ impl RainSureContract {
 
     /// Returns current pool state snapshot.
     pub fn get_pool_state(env: Env) -> PoolState {
-        let token_address: Address = read_required(&env, &DataKey::Token);
-        let token_client = token::Client::new(&env, &token_address);
-        let contract_address = env.current_contract_address();
+        // Before init, return a safe empty state instead of trapping.
+        let is_initialized = env.storage().persistent().has(&DataKey::Admin);
+        if !is_initialized {
+            return PoolState {
+                is_active: false,
+                is_triggered: false,
+                farmer_count: 0,
+                pool_balance: 0,
+                premium_amount: 0,
+                fee_rate_bps: 0,
+                max_payout_per_farmer: MAX_PAYOUT_PER_FARMER,
+                estimated_gross_share: 0,
+                estimated_net_share: 0,
+                season_start: 0,
+                season_end: 0,
+            };
+        }
 
-        let pool_balance = token_client.balance(&contract_address);
-        let farmer_count: u32 = read_required(&env, &DataKey::FarmerCount);
-        let fee_rate_bps: i128 = read_required(&env, &DataKey::FeeRateBps);
+        let contract_address = env.current_contract_address();
+        let pool_balance = if env.storage().persistent().has(&DataKey::Token) {
+            let token_address: Address = read_required(&env, &DataKey::Token);
+            let token_client = token::Client::new(&env, &token_address);
+            // Snapshot current on-chain pool balance for UI/reporting.
+            token_client.balance(&contract_address)
+        } else {
+            0
+        };
+        let farmer_count: u32 = env
+            .storage()
+            .persistent()
+            .get(&DataKey::FarmerCount)
+            .unwrap_or(0u32);
+        let fee_rate_bps: i128 = env
+            .storage()
+            .persistent()
+            .get(&DataKey::FeeRateBps)
+            .unwrap_or(0i128);
 
         let mut estimated_gross_share = 0i128;
         let mut estimated_net_share = 0i128;
@@ -272,13 +309,25 @@ impl RainSureContract {
             is_triggered: pool_is_triggered(&env),
             farmer_count,
             pool_balance,
-            premium_amount: read_required(&env, &DataKey::PremiumAmount),
+            premium_amount: env
+                .storage()
+                .persistent()
+                .get(&DataKey::PremiumAmount)
+                .unwrap_or(0i128),
             fee_rate_bps,
             max_payout_per_farmer: MAX_PAYOUT_PER_FARMER,
             estimated_gross_share,
             estimated_net_share,
-            season_start: read_required(&env, &DataKey::SeasonStart),
-            season_end: read_required(&env, &DataKey::SeasonEnd),
+            season_start: env
+                .storage()
+                .persistent()
+                .get(&DataKey::SeasonStart)
+                .unwrap_or(0u64),
+            season_end: env
+                .storage()
+                .persistent()
+                .get(&DataKey::SeasonEnd)
+                .unwrap_or(0u64),
         }
     }
 

@@ -1,0 +1,5 @@
+{
+    "public_key":  "GDEI4OJBPZ6EHG2Q47V6DWTPNRQPOLF5RHTQTM2EMOFJAXMZYFU5TTQ5",
+    "signature":  "abc",
+    "message":  "RainSure wallet proof\npublic_key=GDEI4OJBPZ6EHG2Q47V6DWTPNRQPOLF5RHTQTM2EMOFJAXMZYFU5TTQ5\nnonce=5cc7dc8f-9237-4b78-b350-ec52d3c8194e\nissued_at=1777357279"
+}
